@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Providers;
+
+use App\Events\SolicitudCreada;
+use App\Listeners\NotificarResponsable;
+use App\Listeners\RegistrarAuditoria;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        Event::listen(SolicitudCreada::class, RegistrarAuditoria::class);
+        Event::listen(SolicitudCreada::class, NotificarResponsable::class);
+    }
+}

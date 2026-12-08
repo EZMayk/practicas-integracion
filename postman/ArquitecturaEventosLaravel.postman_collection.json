@@ -1,0 +1,24 @@
+{
+  "info": {"name": "Arquitectura de eventos Laravel Grupo 02", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [
+    {"key": "baseUrl", "value": "http://127.0.0.1:8000"},
+    {"key": "solicitud1Id", "value": ""},
+    {"key": "solicitud2Id", "value": ""},
+    {"key": "correlation1", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Crear solicitud 1",
+      "request": {"method": "POST", "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/solicitudes", "body": {"mode": "raw", "raw": "{\"asunto\":\"Acceso al sistema\"}"}},
+      "event": [{"listen": "test", "script": {"exec": ["const d = pm.response.json().data;", "pm.test('HTTP 201', () => pm.response.to.have.status(201));", "pm.test('Dos reacciones y correlación igual', () => { pm.expect(d.auditorias).to.have.length(1); pm.expect(d.notificaciones).to.have.length(1); pm.expect(d.auditorias[0].correlation_id).to.eql(d.correlation_id); pm.expect(d.notificaciones[0].correlation_id).to.eql(d.correlation_id); });", "pm.collectionVariables.set('solicitud1Id', d.id);", "pm.collectionVariables.set('correlation1', d.correlation_id);"]}}]
+    },
+    {
+      "name": "Crear solicitud 2",
+      "request": {"method": "POST", "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/solicitudes", "body": {"mode": "raw", "raw": "{\"asunto\":\"Cambio de contraseña\"}"}},
+      "event": [{"listen": "test", "script": {"exec": ["const d = pm.response.json().data;", "pm.test('HTTP 201', () => pm.response.to.have.status(201));", "pm.test('Dos reacciones y correlación igual', () => { pm.expect(d.auditorias).to.have.length(1); pm.expect(d.notificaciones).to.have.length(1); pm.expect(d.auditorias[0].correlation_id).to.eql(d.correlation_id); pm.expect(d.notificaciones[0].correlation_id).to.eql(d.correlation_id); });", "pm.test('Correlación distinta', () => pm.expect(d.correlation_id).to.not.eql(pm.collectionVariables.get('correlation1')));", "pm.collectionVariables.set('solicitud2Id', d.id);"]}}]
+    },
+    {"name": "Consultar solicitud 1", "request": {"method": "GET", "header": [{"key": "Accept", "value": "application/json"}], "url": "{{baseUrl}}/api/solicitudes/{{solicitud1Id}}"}},
+    {"name": "Consultar solicitud 2", "request": {"method": "GET", "header": [{"key": "Accept", "value": "application/json"}], "url": "{{baseUrl}}/api/solicitudes/{{solicitud2Id}}"}},
+    {"name": "Caso inválido", "request": {"method": "POST", "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/solicitudes", "body": {"mode": "raw", "raw": "{\"asunto\":\"\"}"}}, "event": [{"listen": "test", "script": {"exec": ["pm.test('HTTP 422', () => pm.response.to.have.status(422));", "pm.test('Error de asunto', () => pm.expect(pm.response.json().errors.asunto).to.be.an('array'));"]}}]}
+  ]
+}
