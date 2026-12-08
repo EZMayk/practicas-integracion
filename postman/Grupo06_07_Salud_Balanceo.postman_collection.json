@@ -1,0 +1,44 @@
+{
+  "info": {
+    "name": "IS-803 Práctica 4.4 - salud y balanceo",
+    "description": "Ejecutar 01-02 antes de detener PostgreSQL, 03-04 con la base detenida y 05-06 después de restaurarla. Repetir 07 antes, durante y después de detener api-uno. Los IDs permiten localizar las solicitudes en docker compose logs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Antes - health 200",
+      "request": {"method": "GET", "header": [{"key": "X-Correlation-ID", "value": "g6-postman-antes-health"}], "url": "http://127.0.0.1:8081/api/health"},
+      "event": [{"listen": "test", "script": {"exec": ["pm.test('Proceso vivo', () => pm.response.to.have.status(200));", "pm.test('Instancia visible', () => pm.expect(pm.response.json().instance_id).to.be.oneOf(['api-uno', 'api-dos']));"]}}]
+    },
+    {
+      "name": "02 Antes - ready 200",
+      "request": {"method": "GET", "header": [{"key": "X-Correlation-ID", "value": "g6-postman-antes-ready"}], "url": "http://127.0.0.1:8081/api/ready"},
+      "event": [{"listen": "test", "script": {"exec": ["pm.test('Base disponible', () => pm.response.to.have.status(200));", "pm.test('Ready verdadero', () => pm.expect(pm.response.json().ready).to.eql(true));"]}}]
+    },
+    {
+      "name": "03 Durante - health 200",
+      "request": {"method": "GET", "header": [{"key": "X-Correlation-ID", "value": "g6-postman-durante-health"}], "url": "http://127.0.0.1:8081/api/health"},
+      "event": [{"listen": "test", "script": {"exec": ["pm.test('Proceso sigue vivo', () => pm.response.to.have.status(200));", "pm.test('Estado ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"]}}]
+    },
+    {
+      "name": "04 Durante - ready 503",
+      "request": {"method": "GET", "header": [{"key": "X-Correlation-ID", "value": "g6-postman-durante-ready"}], "url": "http://127.0.0.1:8081/api/ready"},
+      "event": [{"listen": "test", "script": {"exec": ["pm.test('Base no disponible', () => pm.response.to.have.status(503));", "pm.test('Ready falso', () => pm.expect(pm.response.json().ready).to.eql(false));"]}}]
+    },
+    {
+      "name": "05 Después - health 200",
+      "request": {"method": "GET", "header": [{"key": "X-Correlation-ID", "value": "g6-postman-despues-health"}], "url": "http://127.0.0.1:8081/api/health"},
+      "event": [{"listen": "test", "script": {"exec": ["pm.test('Proceso vivo tras restaurar', () => pm.response.to.have.status(200));", "pm.test('Estado ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"]}}]
+    },
+    {
+      "name": "06 Después - ready 200",
+      "request": {"method": "GET", "header": [{"key": "X-Correlation-ID", "value": "g6-postman-despues-ready"}], "url": "http://127.0.0.1:8081/api/ready"},
+      "event": [{"listen": "test", "script": {"exec": ["pm.test('Base recuperada', () => pm.response.to.have.status(200));", "pm.test('Ready verdadero', () => pm.expect(pm.response.json().ready).to.eql(true));"]}}]
+    },
+    {
+      "name": "07 Balanceo - repetir 10 veces",
+      "request": {"method": "GET", "header": [{"key": "X-Correlation-ID", "value": "g7-postman-{{$guid}}"}], "url": "http://127.0.0.1:8081/api/health"},
+      "event": [{"listen": "test", "script": {"exec": ["pm.test('Respuesta del balanceador', () => pm.response.to.have.status(200));", "pm.test('Instancia identificada', () => pm.expect(pm.response.json().instance_id).to.be.oneOf(['api-uno', 'api-dos']));", "console.log('Instancia:', pm.response.json().instance_id, 'Correlation ID:', pm.response.json().correlation_id);"]}}]
+    }
+  ]
+}

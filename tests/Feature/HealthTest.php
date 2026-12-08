@@ -10,8 +10,11 @@ class HealthTest extends TestCase
     {
         config()->set('database.default', 'missing');
 
-        $this->getJson('/api/health')
+        $this->getJson('/api/health', ['X-Correlation-ID' => 'health-local-1'])
             ->assertOk()
-            ->assertExactJson(['status' => 'ok']);
+            ->assertJsonPath('status', 'ok')
+            ->assertJsonPath('instance_id', 'local')
+            ->assertJsonPath('correlation_id', 'health-local-1')
+            ->assertHeader('X-Correlation-ID', 'health-local-1');
     }
 }
