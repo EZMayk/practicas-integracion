@@ -1,0 +1,32 @@
+{
+  "info": {
+    "name": "IS-803 Práctica individual - salud de dos contenedores",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Salud local",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Accept", "value": "application/json"}],
+        "url": "http://127.0.0.1:8000/api/health"
+      }
+    },
+    {
+      "name": "02 Contenedor uno puerto 8001",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Accept", "value": "application/json"}],
+        "url": "http://localhost:8001/api/health"
+      }
+    },
+    {
+      "name": "03 Contenedor dos puerto 8002",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Accept", "value": "application/json"}],
+        "url": "http://localhost:8002/api/health"
+      }
+    }
+  ]
+}
