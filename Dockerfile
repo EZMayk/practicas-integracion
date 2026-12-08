@@ -1,9 +1,9 @@
 FROM php:8.3-cli AS php-base
 
-# Extensiones requeridas por Laravel y la base SQLite usada en el laboratorio.
+# Extensiones requeridas por Laravel; SQLite conserva la práctica 4.1 y PostgreSQL sirve a la 4.3.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libonig-dev libsqlite3-dev libxml2-dev libzip-dev \
-    && docker-php-ext-install dom mbstring pdo_sqlite zip \
+    && apt-get install -y --no-install-recommends libonig-dev libpq-dev libsqlite3-dev libxml2-dev libzip-dev \
+    && docker-php-ext-install dom mbstring pdo_pgsql pdo_sqlite zip \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

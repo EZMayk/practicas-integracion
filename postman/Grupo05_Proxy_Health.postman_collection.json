@@ -1,0 +1,37 @@
+{
+  "info": {
+    "name": "IS-803 Práctica 4.3 - cinco componentes",
+    "description": "Pruebas HTTP del proxy NGINX para la API Laravel y el servidor de archivos. PostgreSQL se prueba desde el cliente Docker con terminal.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Salud Laravel por NGINX",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/health"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {"exec": [
+          "pm.test('Proxy y Laravel responden 200', function () { pm.response.to.have.status(200); });",
+          "pm.test('Salud correcta', function () { pm.expect(pm.response.json()).to.eql({ status: 'ok' }); });"
+        ]}
+      }]
+    },
+    {
+      "name": "02 Archivo por NGINX",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/files/health.txt"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {"exec": [
+          "pm.test('Servidor de archivos responde 200', function () { pm.response.to.have.status(200); });",
+          "pm.test('Contenido esperado', function () { pm.expect(pm.response.text()).to.include('Servidor de archivos IS-803'); });"
+        ]}
+      }]
+    }
+  ]
+}
